@@ -1,0 +1,12 @@
+# 秘密の情報が入る環境変数ファイル
+.env
+.env.local
+.env.production
+
+# ライブラリ
+node_modules/
+
+# ビルドで作られるファイル
+dist/
+.next/
+*.tsbuildinfo
