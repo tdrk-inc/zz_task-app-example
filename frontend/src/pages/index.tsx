@@ -1,5 +1,6 @@
-import { Container, Text } from "@chakra-ui/react";
+import { Container } from "@chakra-ui/react";
 import { Header } from "@/components/Header";
+import { TaskList } from "@/components/TaskList";
 import { useRequireAuth } from "@/lib/useRequireAuth";
 
 export default function Home() {
@@ -9,7 +10,7 @@ export default function Home() {
   return (
     <Container maxW="2xl" py={8}>
       <Header />
-      <Text>ログインできました。次の章でタスク一覧を作ります。</Text>
+      <TaskList />
     </Container>
   );
 }
