@@ -2,6 +2,20 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Account {
+  id: Int!
+  loginId: String!
+}
+
 type Query {
   hello: String!
+}
+
+type Mutation {
+  signup(input: AccountInput!): Account!
+}
+
+input AccountInput {
+  loginId: String!
+  password: String!
 }

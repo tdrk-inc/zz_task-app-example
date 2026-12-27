@@ -4,6 +4,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 import { AppResolver } from "./app.resolver";
+import { AccountModule } from "./accounts/account.module";
 import { DatabaseModule } from "./database/database.module";
 
 @Module({
@@ -15,6 +16,7 @@ import { DatabaseModule } from "./database/database.module";
       autoSchemaFile: join(process.cwd(), "src/schema.gql"),
     }),
     DatabaseModule,
+    AccountModule,
   ],
   providers: [AppResolver],
 })
