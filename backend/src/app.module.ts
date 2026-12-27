@@ -6,6 +6,7 @@ import { GraphQLModule } from "@nestjs/graphql";
 import { AppResolver } from "./app.resolver";
 import { AccountModule } from "./accounts/account.module";
 import { DatabaseModule } from "./database/database.module";
+import { TaskModule } from "./tasks/task.module";
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { DatabaseModule } from "./database/database.module";
     }),
     DatabaseModule,
     AccountModule,
+    TaskModule,
   ],
   providers: [AppResolver],
 })
