@@ -7,12 +7,18 @@ type Account {
   loginId: String!
 }
 
+type AuthPayload {
+  token: String!
+}
+
 type Query {
   hello: String!
+  me: Account!
 }
 
 type Mutation {
   signup(input: AccountInput!): Account!
+  signin(input: AccountInput!): AuthPayload!
 }
 
 input AccountInput {

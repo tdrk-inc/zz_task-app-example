@@ -1,15 +1,22 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
+import { sign } from "jsonwebtoken";
 import { Repository } from "typeorm";
 import { Account } from "../domain/entities/account.entity";
 import { AccountInput } from "../interface/requests/account.input";
-import { hashPassword } from "./password";
+import { hashPassword, verifyPassword } from "./password";
 
 @Injectable()
 export class AccountService {
   constructor(
     @InjectRepository(Account)
     private readonly repository: Repository<Account>,
+    private readonly config: ConfigService,
   ) {}
 
   async signup({ loginId, password }: AccountInput): Promise<Account> {
@@ -26,5 +33,21 @@ export class AccountService {
       throw new BadRequestException("このログインIDはすでに使われています");
     }
     return this.repository.save({ loginId, password: hashPassword(password) });
+  }
+
+  async signin({ loginId, password }: AccountInput): Promise<{ token: string }> {
+    const account = await this.repository.findOneBy({ loginId });
+    // どちらが違うかは教えない（ログインIDの存在を知られないようにする）
+    if (!account || !verifyPassword(password, account.password)) {
+      throw new UnauthorizedException("ログインIDまたはパスワードが違います");
+    }
+    const token = sign({ accountId: account.id }, this.config.getOrThrow<string>("JWT_SECRET"), {
+      expiresIn: "1d",
+    });
+    return { token };
+  }
+
+  findById(id: number): Promise<Account> {
+    return this.repository.findOneByOrFail({ id });
   }
 }

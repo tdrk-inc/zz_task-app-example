@@ -9,3 +9,9 @@ export class AccountType {
   @Field()
   loginId: string;
 }
+
+@ObjectType("AuthPayload")
+export class AuthPayloadType {
+  @Field()
+  token: string;
+}
