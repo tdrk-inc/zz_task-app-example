@@ -35,6 +35,8 @@ type Mutation {
   signup(input: AccountInput!): Account!
   signin(input: AccountInput!): AuthPayload!
   createTask(input: CreateTaskInput!): Task!
+  updateTask(input: UpdateTaskInput!): Task!
+  deleteTask(id: Int!): Boolean!
 }
 
 input AccountInput {
@@ -45,6 +47,16 @@ input AccountInput {
 input CreateTaskInput {
   title: String!
   description: String
+
+  """YYYY-MM-DD"""
+  dueDate: String
+}
+
+input UpdateTaskInput {
+  id: Int!
+  title: String
+  description: String
+  status: TaskStatus
 
   """YYYY-MM-DD"""
   dueDate: String

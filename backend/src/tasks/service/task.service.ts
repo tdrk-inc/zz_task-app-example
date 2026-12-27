@@ -1,9 +1,14 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Task } from "../domain/entities/task.entity";
 import { TaskStatus } from "../domain/task-status";
 import { CreateTaskInput } from "../interface/requests/create-task.input";
+import { UpdateTaskInput } from "../interface/requests/update-task.input";
 
 @Injectable()
 export class TaskService {
@@ -28,6 +33,31 @@ export class TaskService {
       dueDate: this.validateDueDate(input.dueDate),
       accountId,
     });
+  }
+
+  async update(accountId: number, input: UpdateTaskInput): Promise<Task> {
+    const task = await this.findOwn(accountId, input.id);
+    // undefined（指定なし）の項目は変えない。null は「空にする」
+    if (input.title != null) task.title = this.validateTitle(input.title);
+    if (input.description !== undefined) {
+      task.description = this.validateDescription(input.description);
+    }
+    if (input.status != null) task.status = input.status;
+    if (input.dueDate !== undefined) task.dueDate = this.validateDueDate(input.dueDate);
+    return this.repository.save(task);
+  }
+
+  async remove(accountId: number, id: number): Promise<boolean> {
+    const task = await this.findOwn(accountId, id);
+    await this.repository.remove(task);
+    return true;
+  }
+
+  // R-04: 他人のタスクは「存在しない」扱いにする
+  private async findOwn(accountId: number, id: number): Promise<Task> {
+    const task = await this.repository.findOneBy({ id, accountId });
+    if (!task) throw new NotFoundException("タスクが見つかりません");
+    return task;
   }
 
   // R-05: タイトルは必須で 100 文字まで
